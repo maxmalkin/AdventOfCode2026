@@ -5,7 +5,7 @@ use std::fs;
 fn solve(input: &str) -> i64 {
     let mut counts: HashMap<i64, usize> = HashMap::new();
     for id in input.split_whitespace() {
-        let id = id.parse().expect("ID is not a number");
+        let id = id.parse().expect("NaN");
         *counts.entry(id).or_insert(0) += 1;
     }
 
@@ -16,7 +16,7 @@ fn solve(input: &str) -> i64 {
 }
 
 fn main() {
-    let input = fs::read_to_string("../inputs/day_1/part_1.txt").expect("input failed");
+    let input = fs::read_to_string("../inputs/day1.txt").expect("input failed");
     let result = solve(&input);
     println!("{}", result);
 }
