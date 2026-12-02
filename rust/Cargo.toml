@@ -10,3 +10,7 @@ path = "day_1/part_1.rs"
 [[bin]]
 name = "day_1_part_2"
 path = "day_1/part_2.rs"
+
+[[bin]]
+name = "day_2_part_1"
+path = "day_2/part_1.rs"
