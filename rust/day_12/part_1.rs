@@ -48,6 +48,14 @@ fn doors(mundane: &[Vec<u8>]) -> [(usize, usize); 4] {
     [(left, 0), (right, last), (0, top), (last, bottom)]
 }
 
+fn along(side: usize, door: (usize, usize)) -> u64 {
+    if side < 2 {
+        door.0 as u64
+    } else {
+        door.1 as u64
+    }
+}
+
 fn base_summary(mundane: &[Vec<u8>]) -> Summary {
     let size = mundane.len();
     let doors = doors(mundane);
@@ -72,7 +80,7 @@ fn base_summary(mundane: &[Vec<u8>]) -> Summary {
         }
         for (b, &end) in doors.iter().enumerate() {
             if a != b && dist[end.0][end.1] != u64::MAX {
-                summary.push(((a, 0), (b, 0), dist[end.0][end.1]));
+                summary.push(((a, along(a, start)), (b, along(b, end)), dist[end.0][end.1]));
             }
         }
     }
@@ -161,7 +169,7 @@ fn solve(input: &str) -> u64 {
         .iter()
         .map(|(&name, room)| (name, base_summary(&room.mundane)))
         .collect();
-    let mut size = 1u64;
+    let mut size = rooms[&b'T'].mundane.len() as u64;
     for _ in 0..=EXPANSIONS {
         summaries = rooms
             .iter()
