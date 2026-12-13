@@ -1,15 +1,66 @@
 #!/bin/bash
 
-run_rust() {
-    cd rust
-    for day in 1 2 3 4 5 6 7 8 9 10 11 12; do
-        echo "Day $day Part 1:"
-        cargo run --bin day_${day}_part_1
-        if [ -f day_${day}/part_2.rs ]; then
-            echo "Day $day Part 2:"
-            cargo run --bin day_${day}_part_2
+run_part() {
+    if [ -f "day_${1}/part_${2}.rs" ]; then
+        "target/release/day_${1}_part_${2}" 2>/dev/null || echo "failed"
+    else
+        echo "-"
+    fi
+}
+
+draw_bar() {
+    local width=30 bar="" i
+    local filled=$(($1 * width / $2))
+    for ((i = 0; i < width; i++)); do
+        if [ "$i" -lt "$filled" ]; then bar+="█"; else bar+="░"; fi
+    done
+    printf "\r  ${dim}building target...${reset} ${green}%s${reset} %d/%d" "$bar" "$1" "$2"
+}
+
+build() {
+    if [ ! -t 1 ]; then
+        cargo build --release --quiet
+        return
+    fi
+
+    local total built=0
+    total=$(grep -c '^\[\[bin\]\]' Cargo.toml)
+    draw_bar 0 "$total"
+    cargo build --release --message-format=json 2>/dev/null | while read -r line; do
+        if [[ $line == *'"reason":"compiler-artifact"'* ]] && [ "$built" -lt "$total" ]; then
+            built=$((built + 1))
+            draw_bar "$built" "$total"
         fi
     done
+    local status=${PIPESTATUS[0]}
+    printf "\r\033[K"
+    if [ "$status" -ne 0 ]; then
+        cargo build --release
+    fi
+    return "$status"
+}
+
+run_rust() {
+    cd rust
+
+    if [ -t 1 ]; then
+        bold=$'\033[1m'
+        dim=$'\033[2m'
+        green=$'\033[32m'
+        yellow=$'\033[33m'
+        reset=$'\033[0m'
+    fi
+
+    build || exit 1
+
+    printf "\n  ${bold}Advent of Code 2026${reset}\n\n"
+    printf "  ${dim}%-5s %-20s %s${reset}\n" "Day" "Part 1" "Part 2"
+    printf "  ${dim}───   ──────               ──────${reset}\n"
+    for day in $(ls -d day_* | sed 's/day_//' | sort -n); do
+        printf "  ${bold}%-5s${reset} ${green}%-20s${reset} ${yellow}%s${reset}\n" \
+            "$day" "$(run_part "$day" 1)" "$(run_part "$day" 2)"
+    done
+    echo
     cd ..
 }
 
@@ -25,7 +76,7 @@ for arg in "$@"; do
             ;;
         *)
             echo "error at $arg"
-            echo "flags are --rs"
+            echo "flags are [--rs]"
             exit 1
             ;;
     esac
