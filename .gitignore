@@ -4,5 +4,15 @@
 **/*.rs.bk
 *.pdb
 
+# Java
+*/out/
+*.class
+
+# Python
+__pycache__/
+
+# TypeScript
+node_modules/
+
 # puzzle inputs
 inputs/
